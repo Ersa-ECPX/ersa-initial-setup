@@ -164,7 +164,20 @@ prepare_main_window (GisDriver *driver)
   gtk_window_set_child (GTK_WINDOW (driver->main_window), NULL);
   sw = gtk_scrolled_window_new ();
   gtk_window_set_child (GTK_WINDOW (driver->main_window), sw);
-  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (sw), child);
+  {
+    /* One block, 880 by 672 and centred, holds the markers, every page and the
+     * buttons, so they share their edges whatever the screen. */
+    GtkWidget *column = adw_clamp_new ();
+
+    adw_clamp_set_maximum_size (ADW_CLAMP (column), 880);
+    adw_clamp_set_tightening_threshold (ADW_CLAMP (column), 880);
+    gtk_widget_set_size_request (column, -1, 672);
+    gtk_widget_set_valign (column, GTK_ALIGN_CENTER);
+    gtk_widget_set_margin_start (column, 24);
+    gtk_widget_set_margin_end (column, 24);
+    adw_clamp_set_child (ADW_CLAMP (column), child);
+    gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (sw), column);
+  }
   g_object_unref (child);
 
   g_signal_connect_swapped (driver->assistant,
@@ -172,8 +185,10 @@ prepare_main_window (GisDriver *driver)
                             G_CALLBACK (assistant_page_changed),
                             sw);
 
+  /* The assistant has its own bar at the bottom; an empty titlebar keeps
+   * GTK from drawing one. */
   gtk_window_set_titlebar (driver->main_window,
-                           gis_assistant_get_titlebar (driver->assistant));
+                           gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0));
 }
 
 static void

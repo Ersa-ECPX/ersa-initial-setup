@@ -125,10 +125,12 @@ cc_timezone_map_measure (GtkWidget      *widget,
       break;
     }
 
+  /* The picture is drawn to whatever size it is given, so half is enough to
+   * ask for: the page decides the height. */
   if (minimum != NULL)
-    *minimum = size;
+    *minimum = size / 2;
   if (natural != NULL)
-    *natural = size;
+    *natural = size / 2;
 }
 
 static void

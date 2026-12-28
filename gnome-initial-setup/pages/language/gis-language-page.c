@@ -40,6 +40,8 @@
 #include <locale.h>
 #include <gtk/gtk.h>
 
+#include "gis-page-header.h"
+
 struct _GisLanguagePagePrivate
 {
   GtkWidget *logo;
@@ -309,6 +311,7 @@ gis_language_page_class_init (GisLanguagePageClass *klass)
 static void
 gis_language_page_init (GisLanguagePage *page)
 {
+  g_type_ensure (GIS_TYPE_PAGE_HEADER);
   g_type_ensure (GIS_TYPE_WELCOME_WIDGET);
   g_type_ensure (CC_TYPE_LANGUAGE_CHOOSER);
 

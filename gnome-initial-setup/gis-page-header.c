@@ -134,7 +134,8 @@ gis_page_header_set_property (GObject      *object,
       break;
 
     case PROP_SHOW_ICON:
-      gtk_widget_set_visible (header->icon, g_value_get_boolean (value));
+      /* Ersa's headings are type only. */
+      gtk_widget_set_visible (header->icon, FALSE);
       break;
     }
 }

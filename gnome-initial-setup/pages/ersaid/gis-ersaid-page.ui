@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="GisErsaIdPage" parent="GisPage">
+    <child>
+      <object class="GtkBox">
+        <property name="valign">start</property>
+        <property name="spacing">48</property>
+        <child>
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <property name="valign">start</property>
+            <property name="spacing">24</property>
+            <property name="hexpand">True</property>
+            <child>
+              <object class="GisPageHeader">
+                <property name="title" translatable="yes">Ersa ID</property>
+                <property name="subtitle" translatable="yes">One account for your Ersa devices. No password to type here.</property>
+                <property name="margin-bottom">16</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">16</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">phone-symbolic</property>
+                    <property name="pixel-size">24</property>
+                    <property name="valign">center</property>
+                    <style>
+                      <class name="ersa-mark"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">4</property>
+                    <property name="valign">center</property>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">Approve from your phone</property>
+                        <property name="xalign">0</property>
+                        <property name="wrap">True</property>
+                        <style>
+                          <class name="heading"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">Your password never touches this computer.</property>
+                        <property name="xalign">0</property>
+                        <property name="wrap">True</property>
+                        <property name="max-width-chars">40</property>
+                        <style>
+                          <class name="dim-label"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">16</property>
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">document-open-recent-symbolic</property>
+                    <property name="pixel-size">24</property>
+                    <property name="valign">center</property>
+                    <style>
+                      <class name="ersa-mark"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">4</property>
+                    <property name="valign">center</property>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">Not now is fine</property>
+                        <property name="xalign">0</property>
+                        <property name="wrap">True</property>
+                        <style>
+                          <class name="heading"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">Sign in any time from Deck.</property>
+                        <property name="xalign">0</property>
+                        <property name="wrap">True</property>
+                        <property name="max-width-chars">40</property>
+                        <style>
+                          <class name="dim-label"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <property name="spacing">16</property>
+            <property name="valign">start</property>
+            <property name="width-request">448</property>
+            <property name="height-request">448</property>
+            <style>
+              <class name="ersa-card"/>
+            </style>
+            <child>
+              <object class="GtkBox" id="code_group">
+                <property name="orientation">vertical</property>
+                <property name="spacing">16</property>
+                <property name="vexpand">True</property>
+                <property name="valign">center</property>
+                <property name="visible">False</property>
+                <child>
+                  <object class="GtkBox">
+                    <property name="halign">center</property>
+                    <style>
+                      <class name="ersa-qr"/>
+                    </style>
+                    <child>
+                      <object class="GtkPicture" id="qr">
+                        <property name="width-request">200</property>
+                        <property name="height-request">200</property>
+                        <property name="can-shrink">False</property>
+                        <property name="alternative-text" translatable="yes">QR code that opens the sign-in page</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label" translatable="yes">Scan, or open</property>
+                    <style>
+                      <class name="dim-label"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="address">
+                    <property name="selectable">True</property>
+                    <property name="wrap">True</property>
+                    <property name="wrap-mode">char</property>
+                    <property name="max-width-chars">36</property>
+                    <property name="justify">center</property>
+                    <style>
+                      <class name="heading"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox" id="code">
+                    <property name="halign">center</property>
+                    <property name="spacing">4</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkLabel" id="status">
+                <property name="vexpand">True</property>
+                <style>
+                  <class name="ersa-status"/>
+                </style>
+                <property name="wrap">True</property>
+                <property name="justify">center</property>
+                <property name="max-width-chars">36</property>
+                <property name="visible">False</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="retry">
+                <property name="halign">center</property>
+                <property name="label" translatable="yes">_Try Again</property>
+                <property name="use-underline">True</property>
+                <property name="visible">False</property>
+                <signal name="clicked" handler="retry_clicked_cb"/>
+                <style>
+                  <class name="suggested-action"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </template>
+</interface>

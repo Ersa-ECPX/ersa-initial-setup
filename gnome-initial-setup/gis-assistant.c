@@ -21,12 +21,14 @@
  */
 
 #include "config.h"
+#include <adwaita.h>
 
 #include <glib-object.h>
 #include <glib/gi18n.h>
 #include <gtk/gtk.h>
 
 #include "gis-assistant.h"
+#include "gis-page-header.h"
 
 typedef enum {
   PROP_TITLE = 1,
@@ -50,8 +52,10 @@ struct _GisAssistant
   GtkWidget *cancel;
 
   GtkWidget *spinner;
-  GtkWidget *titlebar;
-  GtkWidget *title;
+  GtkWidget *steps;
+  GtkWidget *scheme;
+  GtkCssProvider *css;
+  gboolean light;
   GtkWidget *stack;
 
   GList *pages;
@@ -240,11 +244,35 @@ update_applying_state (GisAssistant *assistant)
     gtk_spinner_stop (GTK_SPINNER (assistant->spinner));
 }
 
+/* One marker for each page on the way to the summary, lit up to this one. */
 static void
-update_titlebar (GisAssistant *assistant)
+update_steps (GisAssistant *assistant)
 {
-  gtk_label_set_label (GTK_LABEL (assistant->title),
-                       gis_assistant_get_title (assistant));
+  GtkWidget *child;
+  GList *l;
+  gboolean done = TRUE;
+
+  while ((child = gtk_widget_get_first_child (assistant->steps)) != NULL)
+    gtk_box_remove (GTK_BOX (assistant->steps), child);
+
+  for (l = assistant->pages; l != NULL && l->next != NULL; l = l->next)
+    {
+      GtkWidget *step;
+
+      if (!should_show_page (l->data))
+        continue;
+      step = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
+      gtk_widget_add_css_class (step, "ersa-step");
+      if (done)
+        gtk_widget_add_css_class (step, "done");
+      if (l->data == assistant->current_page)
+        done = FALSE;
+      gtk_box_append (GTK_BOX (assistant->steps), step);
+    }
+  /* The summary keeps the row, so its heading sits where the others do. */
+  gtk_widget_set_opacity (assistant->steps,
+                          assistant->current_page != NULL &&
+                          g_list_last (assistant->pages)->data != assistant->current_page);
 }
 
 static void
@@ -258,7 +286,6 @@ page_notify (GisPage      *page,
   if (strcmp (pspec->name, "title") == 0)
     {
       g_object_notify_by_pspec (G_OBJECT (assistant), obj_props[PROP_TITLE]);
-      update_titlebar (assistant);
     }
   else if (strcmp (pspec->name, "applying") == 0)
     {
@@ -268,6 +295,74 @@ page_notify (GisPage      *page,
     {
       update_navigation_buttons (assistant);
     }
+}
+
+/* Every page fills the same width: libadwaita's narrower columns are widened,
+ * and headings lose their differing margins. */
+static void
+align_page (GtkWidget *widget)
+{
+  GtkWidget *child;
+
+  if (ADW_IS_CLAMP (widget))
+    {
+      adw_clamp_set_maximum_size (ADW_CLAMP (widget), 880);
+      adw_clamp_set_tightening_threshold (ADW_CLAMP (widget), 880);
+    }
+  else if (GIS_IS_PAGE_HEADER (widget))
+    {
+      gtk_widget_set_margin_top (widget, 0);
+      gtk_widget_set_margin_bottom (widget, 16);
+    }
+
+  for (child = gtk_widget_get_first_child (widget); child != NULL;
+       child = gtk_widget_get_next_sibling (child))
+    align_page (child);
+}
+
+static void
+label_scheme (GisAssistant *assistant)
+{
+  const char *label = assistant->light ? _("Dark mode") : _("Light mode");
+
+  gtk_button_set_icon_name (GTK_BUTTON (assistant->scheme),
+                            assistant->light ? "weather-clear-night-symbolic" : "weather-clear-symbolic");
+  gtk_widget_set_tooltip_text (assistant->scheme, label);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (assistant->scheme),
+                                  GTK_ACCESSIBLE_PROPERTY_LABEL, label, -1);
+}
+
+static void
+show_scheme (GisAssistant *assistant)
+{
+  const char *colors = assistant->light ? "/org/gnome/initial-setup/gis-ersa-light.css"
+                                        : "/org/gnome/initial-setup/gis-ersa-dark.css";
+  g_autoptr(GBytes) palette = g_resources_lookup_data (colors, G_RESOURCE_LOOKUP_FLAGS_NONE, NULL);
+  g_autoptr(GBytes) rules = g_resources_lookup_data ("/org/gnome/initial-setup/gis-ersa.css", G_RESOURCE_LOOKUP_FLAGS_NONE, NULL);
+  g_autofree char *css = g_strconcat (g_bytes_get_data (palette, NULL), g_bytes_get_data (rules, NULL), NULL);
+
+  adw_style_manager_set_color_scheme (adw_style_manager_get_default (),
+                                      assistant->light ? ADW_COLOR_SCHEME_FORCE_LIGHT
+                                                       : ADW_COLOR_SCHEME_FORCE_DARK);
+  gtk_css_provider_load_from_string (assistant->css, css);
+  label_scheme (assistant);
+}
+
+/* Kept in this account's settings, which the copy worker carries to the new one. */
+static void
+keep_scheme (GisAssistant *assistant)
+{
+  g_autoptr(GSettings) interface = g_settings_new ("org.gnome.desktop.interface");
+
+  g_settings_set_string (interface, "color-scheme", assistant->light ? "default" : "prefer-dark");
+}
+
+static void
+scheme_clicked (GtkWidget *button, GisAssistant *assistant)
+{
+  assistant->light = !assistant->light;
+  show_scheme (assistant);
+  keep_scheme (assistant);
 }
 
 void
@@ -285,7 +380,11 @@ gis_assistant_add_page (GisAssistant *assistant,
 
   g_signal_connect (page, "notify", G_CALLBACK (page_notify), assistant);
 
+  align_page (GTK_WIDGET (page));
   gtk_stack_add_child (GTK_STACK (assistant->stack), GTK_WIDGET (page));
+
+  if (assistant->current_page)
+    update_steps (assistant);
 
   /* Update buttons if current page is now the second last page */
   if (assistant->current_page && link &&
@@ -347,12 +446,6 @@ gis_assistant_get_title (GisAssistant *assistant)
     return "";
 }
 
-GtkWidget *
-gis_assistant_get_titlebar (GisAssistant *assistant)
-{
-  return assistant->titlebar;
-}
-
 static void
 update_current_page (GisAssistant *assistant,
                      GisPage      *page)
@@ -363,7 +456,7 @@ update_current_page (GisAssistant *assistant,
   assistant->current_page = page;
   g_object_notify_by_pspec (G_OBJECT (assistant), obj_props[PROP_TITLE]);
 
-  update_titlebar (assistant);
+  update_steps (assistant);
   update_applying_state (assistant);
   update_navigation_buttons (assistant);
 
@@ -392,13 +485,15 @@ gis_assistant_locale_changed (GisAssistant *assistant)
 
   gtk_button_set_label (GTK_BUTTON (assistant->forward), _("_Next"));
   gtk_button_set_label (GTK_BUTTON (assistant->skip), _("_Skip"));
-  gtk_button_set_label (GTK_BUTTON (assistant->back), _("_Previous"));
+  gtk_button_set_label (GTK_BUTTON (assistant->back), _("_Back"));
   gtk_button_set_label (GTK_BUTTON (assistant->cancel), _("_Cancel"));
+
+  label_scheme (assistant);
 
   for (l = assistant->pages; l != NULL; l = l->next)
     gis_page_locale_changed (l->data);
 
-  update_titlebar (assistant);
+  update_steps (assistant);
 }
 
 static void
@@ -453,6 +548,14 @@ gis_assistant_init (GisAssistant *assistant)
   g_signal_connect (assistant->back, "clicked", G_CALLBACK (go_backward), assistant);
   g_signal_connect (assistant->cancel, "clicked", G_CALLBACK (do_cancel), assistant);
 
+  assistant->css = gtk_css_provider_new ();
+  gtk_style_context_add_provider_for_display (gdk_display_get_default (),
+                                              GTK_STYLE_PROVIDER (assistant->css),
+                                              GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 1);
+  g_signal_connect (assistant->scheme, "clicked", G_CALLBACK (scheme_clicked), assistant);
+  show_scheme (assistant);
+  keep_scheme (assistant);
+
   gis_assistant_locale_changed (assistant);
   update_applying_state (assistant);
 }
@@ -486,8 +589,8 @@ gis_assistant_class_init (GisAssistantClass *klass)
   gtk_widget_class_bind_template_child (GTK_WIDGET_CLASS (klass), GisAssistant, cancel);
 
   gtk_widget_class_bind_template_child (GTK_WIDGET_CLASS (klass), GisAssistant, spinner);
-  gtk_widget_class_bind_template_child (GTK_WIDGET_CLASS (klass), GisAssistant, titlebar);
-  gtk_widget_class_bind_template_child (GTK_WIDGET_CLASS (klass), GisAssistant, title);
+  gtk_widget_class_bind_template_child (GTK_WIDGET_CLASS (klass), GisAssistant, steps);
+  gtk_widget_class_bind_template_child (GTK_WIDGET_CLASS (klass), GisAssistant, scheme);
   gtk_widget_class_bind_template_child (GTK_WIDGET_CLASS (klass), GisAssistant, stack);
 
   gtk_widget_class_bind_template_callback (GTK_WIDGET_CLASS (klass), visible_child_changed);

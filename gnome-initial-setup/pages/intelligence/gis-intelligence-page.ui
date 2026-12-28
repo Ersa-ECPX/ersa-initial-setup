@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="GisIntelligencePage" parent="GisPage">
+    <child>
+      <object class="GtkBox">
+        <property name="valign">start</property>
+        <child>
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <property name="hexpand">True</property>
+            <child>
+              <object class="GisPageHeader">
+                <property name="title" translatable="yes">Ersa Intelligence</property>
+                <property name="subtitle" translatable="yes">Answers, writes, and changes settings when you ask.</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">8</property>
+                <property name="homogeneous">True</property>
+                <property name="margin-top">24</property>
+                <child>
+                  <object class="GtkToggleButton" id="local">
+                    <property name="active">True</property>
+                    <property name="hexpand">True</property>
+                    <style>
+                      <class name="ersa-tile"/>
+                    </style>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="orientation">vertical</property>
+                        <property name="valign">start</property>
+                        <property name="spacing">8</property>
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="label" translatable="yes">On this computer</property>
+                            <property name="xalign">0</property>
+                            <property name="wrap">True</property>
+                            <style>
+                              <class name="ersa-big"/>
+                            </style>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="label" translatable="yes">What you ask stays here. The model, about 1 GB, downloads when you first sign in.</property>
+                            <property name="xalign">0</property>
+                            <property name="wrap">True</property>
+                            <property name="max-width-chars">32</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkToggleButton" id="off">
+                    <property name="group">local</property>
+                    <property name="hexpand">True</property>
+                    <style>
+                      <class name="ersa-tile"/>
+                    </style>
+                    <child>
+                      <object class="GtkBox">
+                        <property name="orientation">vertical</property>
+                        <property name="valign">start</property>
+                        <property name="spacing">8</property>
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="label" translatable="yes">Off</property>
+                            <property name="xalign">0</property>
+                            <property name="wrap">True</property>
+                            <style>
+                              <class name="ersa-big"/>
+                            </style>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="label" translatable="yes">Nothing is downloaded. Turn it on in Deck whenever you like.</property>
+                            <property name="xalign">0</property>
+                            <property name="wrap">True</property>
+                            <property name="max-width-chars">32</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkLabel">
+                <property name="label" translatable="yes">Prefer your ChatGPT plan? Switch to it later, in Deck.</property>
+                <property name="xalign">0</property>
+                <property name="margin-top">16</property>
+                <property name="wrap">True</property>
+                <style>
+                  <class name="ersa-subtitle"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </template>
+</interface>

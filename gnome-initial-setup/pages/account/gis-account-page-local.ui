@@ -6,12 +6,22 @@
         <property name="valign">fill</property>
         <property name="orientation">vertical</property>
         <child>
+          <object class="GisPageHeader" id="header">
+            <property name="show-icon">False</property>
+            <property name="margin_top">18</property>
+            <property name="title" translatable="yes">About You</property>
+            <property name="subtitle" translatable="yes">Please provide a name and username. You can choose a picture too.</property>
+          </object>
+        </child>
+        <child>
           <object class="GtkOverlay">
-            <property name="margin_top">24</property>
-            <property name="halign">center</property>
+            <property name="halign">start</property>
             <child>
               <object class="AdwAvatar" id="avatar_image">
-                <property name="size">128</property>
+                <property name="size">96</property>
+                <property name="margin-end">8</property>
+                <property name="margin-top">4</property>
+                <property name="margin-bottom">4</property>
                 <property name="show-initials">True</property>
               </object>
             </child>
@@ -57,16 +67,8 @@
           </object>
         </child>
         <child>
-          <object class="GisPageHeader" id="header">
-            <property name="show-icon">False</property>
-            <property name="margin_top">18</property>
-            <property name="title" translatable="yes">About You</property>
-            <property name="subtitle" translatable="yes">Please provide a name and username. You can choose a picture too.</property>
-          </object>
-        </child>
-        <child>
           <object class="AdwPreferencesPage" id="account_preferences_page">
-            <property name="margin_top">42</property>
+            <property name="margin_top">24</property>
             <child>
               <object class="AdwPreferencesGroup" id="account_identity_group">
                 <child>

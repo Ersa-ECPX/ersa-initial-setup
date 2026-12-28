@@ -295,5 +295,24 @@ main (int    argc,
   FILE (".config/dconf/user");
   FILE (".config/monitors.xml");
 
+  /* Chosen on the Intelligence page. */
+  FILE (".config/ersa-search/intelligence.disabled");
+  FILE (".config/ersa-search/download-model");
+
+  /* The Ersa ID sign-in: one file, named after the provider. */
+  {
+    g_autofree char *sessions = g_build_filename (src, ".local/state/ersa-id", NULL);
+    g_autoptr(GDir) directory = g_dir_open (sessions, 0, NULL);
+    const char *name;
+
+    while (directory != NULL && (name = g_dir_read_name (directory)) != NULL)
+      {
+        g_autofree char *path = g_build_filename (".local/state/ersa-id", name, NULL);
+
+        if (g_str_has_suffix (name, ".json"))
+          FILE (path);
+      }
+  }
+
   return EXIT_SUCCESS;
 }

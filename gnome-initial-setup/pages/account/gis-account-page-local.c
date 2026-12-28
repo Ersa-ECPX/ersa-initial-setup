@@ -682,8 +682,106 @@ gis_account_page_local_apply (GisAccountPageLocal *local, GisPage *page)
   return FALSE;
 }
 
+static void
+picture_fetched (GObject *source, GAsyncResult *result, gpointer data)
+{
+  g_autoptr(GisAccountPageLocal) page = data;
+  GSubprocess *fetch = G_SUBPROCESS (source);
+  const char *path = g_object_get_data (source, "path");
+  g_autoptr(GdkTexture) texture = NULL;
+
+  /* A picture chosen by hand in the meantime stays. */
+  if (g_subprocess_wait_check_finish (fetch, result, NULL) &&
+      adw_avatar_get_custom_image (ADW_AVATAR (page->avatar_image)) == NULL)
+    texture = gdk_texture_new_from_filename (path, NULL);
+  if (texture != NULL)
+    {
+      adw_avatar_set_custom_image (ADW_AVATAR (page->avatar_image), GDK_PAINTABLE (texture));
+      gtk_widget_set_visible (GTK_WIDGET (page->remove_avatar_button), TRUE);
+    }
+  g_unlink (path);
+}
+
+/* The picture's address is the provider's to say, so only https, at most
+ * 2 MiB, and into a new file of our own. */
+static void
+fetch_picture (GisAccountPageLocal *page, const char *address)
+{
+  g_autofree char *path = NULL;
+  g_autoptr(GSubprocess) fetch = NULL;
+  int fd;
+
+  if (!g_str_has_prefix (address, "https://"))
+    return;
+  fd = g_file_open_tmp ("ersa-id-picture-XXXXXX", &path, NULL);
+  if (fd < 0)
+    return;
+  g_close (fd, NULL);
+
+  fetch = g_subprocess_new (G_SUBPROCESS_FLAGS_STDERR_SILENCE, NULL,
+                            "curl", "--proto", "=https", "--proto-redir", "=https",
+                            "--max-filesize", "2097152", "--max-time", "20",
+                            "--fail", "--silent", "--location",
+                            "--output", path, "--", address, NULL);
+  if (fetch == NULL)
+    {
+      g_unlink (path);
+      return;
+    }
+  g_object_set_data_full (G_OBJECT (fetch), "path", g_steal_pointer (&path), g_free);
+  g_subprocess_wait_check_async (fetch, NULL, picture_fetched, g_object_ref (page));
+}
+
+static const char *
+claim (JsonObject *claims, const char *name)
+{
+  JsonNode *node = json_object_get_member (claims, name);
+
+  return node != NULL && json_node_get_value_type (node) == G_TYPE_STRING ? json_node_get_string (node) : NULL;
+}
+
+/* Fills an untouched form from the Ersa ID session, if there is one. */
+static void
+fill_from_ersa_id (GisAccountPageLocal *page)
+{
+  g_autofree char *sessions = g_build_filename (g_get_user_state_dir (), "ersa-id", NULL);
+  g_autoptr(GDir) directory = g_dir_open (sessions, 0, NULL);
+  const char *file;
+
+  if (*gtk_editable_get_text (GTK_EDITABLE (page->fullname_row)) != '\0')
+    return;
+
+  while (directory != NULL && (file = g_dir_read_name (directory)) != NULL)
+    {
+      g_autofree char *path = g_build_filename (sessions, file, NULL);
+      g_autoptr(JsonParser) parser = json_parser_new ();
+      JsonNode *root, *member;
+      JsonObject *claims;
+      const char *name, *picture;
+
+      if (!g_str_has_suffix (file, ".json") || !json_parser_load_from_file (parser, path, NULL))
+        continue;
+      root = json_parser_get_root (parser);
+      if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
+        continue;
+      member = json_object_get_member (json_node_get_object (root), "claims");
+      if (member == NULL || !JSON_NODE_HOLDS_OBJECT (member))
+        continue;
+      claims = json_node_get_object (member);
+
+      name = claim (claims, "name");
+      picture = claim (claims, "picture");
+      if (name != NULL)
+        gtk_editable_set_text (GTK_EDITABLE (page->fullname_row), name);
+      if (picture != NULL)
+        fetch_picture (page, picture);
+      break;
+    }
+}
+
 void
 gis_account_page_local_shown (GisAccountPageLocal *local)
 {
+  fill_from_ersa_id (local);
   gtk_widget_grab_focus (local->fullname_row);
 }

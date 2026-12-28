@@ -39,7 +39,7 @@
 
 struct _GisSummaryPagePrivate {
   GtkWidget *start_button;
-  AdwStatusPage *status_page;
+  GtkLabel *description;
 
   ActUser *user_account;
   const gchar *user_password;
@@ -253,8 +253,8 @@ update_distro_name (GisSummaryPage *page)
   /* Translators: the parameter here is the name of a distribution,
    * like "Fedora" or "Ubuntu". It falls back to "GNOME" if we can't
    * detect any distribution. */
-  text = g_strdup_printf (_("%s is ready to be used."), name);
-  adw_status_page_set_description (priv->status_page, text);
+  text = g_strdup_printf (_("%s is ready. Three things to try."), name);
+  gtk_label_set_label (priv->description, text);
   g_free (text);
 }
 
@@ -290,7 +290,7 @@ gis_summary_page_class_init (GisSummaryPageClass *klass)
   gtk_widget_class_set_template_from_resource (GTK_WIDGET_CLASS (klass), "/org/gnome/initial-setup/gis-summary-page.ui");
 
   gtk_widget_class_bind_template_child_private (GTK_WIDGET_CLASS (klass), GisSummaryPage, start_button);
-  gtk_widget_class_bind_template_child_private (GTK_WIDGET_CLASS (klass), GisSummaryPage, status_page);
+  gtk_widget_class_bind_template_child_private (GTK_WIDGET_CLASS (klass), GisSummaryPage, description);
 
   page_class->page_id = PAGE_ID;
   page_class->locale_changed = gis_summary_page_locale_changed;

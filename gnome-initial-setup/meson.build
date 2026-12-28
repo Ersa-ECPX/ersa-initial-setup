@@ -43,6 +43,7 @@ dependencies = [
     dependency ('gnome-desktop-4'),
     dependency ('gsettings-desktop-schemas', version: '>= 3.37.1'),
     dependency ('fontconfig'),
+    dependency ('libqrencode'),
     dependency ('gtk4', version: '>= 4.17', fallback: ['gtk4', 'libgtk_dep']),
     glib_dep,
     gio_dep,

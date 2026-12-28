@@ -1,0 +1,44 @@
+/* Ersa setup: the palette of the Ersa portfolio (mineral charcoal and one amber signal). */
+window { background-color: @ersa_bg; color: @ersa_text; font-family: "Inter", sans-serif; }
+
+button { border-radius: 8px; min-height: 40px; }
+/* Round buttons stay round, and small enough to sit on a picture's edge. */
+button.circular, menubutton.circular > button { border-radius: 9999px; min-width: 32px; min-height: 32px; padding: 0; }
+entry, row, .card, list.boxed-list { border-radius: 8px; }
+list.boxed-list { background: none; box-shadow: none; }
+list.boxed-list > row { background-color: @ersa_block; border: none; border-radius: 8px; margin-bottom: 8px; min-height: 56px; box-shadow: none; }
+list.boxed-list > row.activatable:hover { background-color: @ersa_block_hover; }
+
+.ersa-title, .title-1 { font-family: "Inter Tight", "Inter", sans-serif; font-size: 48px; font-weight: 200; letter-spacing: -1px; }
+.ersa-subtitle { color: @ersa_muted; font-size: 16px; font-weight: 300; }
+
+.ersa-step { min-width: 48px; min-height: 4px; border-radius: 2px; background-color: @ersa_block_hover; }
+.ersa-step.done { background-color: #e9a34b; }
+/* One shape for every action: 160 by 48, amber to go on, outlined to go back. */
+.ersa-nav button, button.ersa-start { min-width: 112px; min-height: 46px; padding: 0 24px; font-size: 15px; font-weight: 500; border: 1px solid transparent; box-shadow: none; }
+.ersa-nav button:not(.suggested-action) { background: transparent; border-color: @ersa_line; }
+.ersa-nav button:not(.suggested-action):hover { background: @ersa_block; }
+/* The focus ring is drawn inside: buttons sit on the column's edges, and a
+ * ring outside them is cut off there. */
+button:focus:focus-visible { outline: 2px solid alpha(@ersa_text, 0.6); outline-offset: -4px; }
+button.suggested-action:focus:focus-visible, button.ersa-tile:checked:focus:focus-visible { outline-color: alpha(@accent_fg_color, 0.6); }
+
+.ersa-card { background-color: @ersa_surface; border: 1px solid @ersa_line; border-radius: 8px; padding: 32px; }
+.ersa-qr { background-color: #eef2ed; border-radius: 8px; padding: 16px; }
+.ersa-digit { background-color: @ersa_block; border-radius: 8px; min-width: 40px; min-height: 56px; font-size: 28px; font-weight: 300; }
+.ersa-dash, .ersa-mark { color: #e9a34b; }
+.ersa-mark { background-color: rgba(233, 163, 75, 0.16); border-radius: 8px; min-width: 48px; min-height: 48px; }
+
+button.ersa-tile { background-color: @ersa_block; color: @ersa_text; padding: 20px; min-height: 144px; }
+button.ersa-tile:hover { background-color: @ersa_block_hover; }
+button.ersa-tile:checked { background-color: #e9a34b; color: #1b2628; }
+.ersa-tip { border-radius: 8px; padding: 20px; min-height: 144px; background-color: @ersa_block; }
+.ersa-tip.amber { background-color: #e9a34b; color: #1b2628; }
+.ersa-tip.stone { background-color: #b9c9c4; color: #1b2628; }
+.ersa-big { font-size: 28px; font-weight: 300; }
+button.ersa-tile { font-weight: 400; }
+button.ersa-tile:checked:hover { background-color: #f3b562; }
+.ersa-status { font-size: 16px; }
+/* The pages' own column: no inner margins, so every left edge is the same. */
+preferencespage > scrolledwindow > viewport > clamp > box { margin: 0; border-spacing: 24px; }
+button.ersa-scheme { min-width: 40px; min-height: 40px; padding: 0; }

@@ -2,23 +2,137 @@
 <interface>
   <template class="GisSummaryPage" parent="GisPage">
     <child>
-      <object class="AdwStatusPage" id="status_page">
-        <property name="accessible-role">group</property>
-        <property name="icon-name">ready-to-go</property>
-        <property name="title" translatable="yes">All done!</property>
-
+      <object class="GtkBox">
         <child>
-          <object class="GtkButton" id="start_button">
-            <property name="use_underline">True</property>
-            <property name="halign">center</property>
-            <property name="sensitive">False</property>
-            <style>
-              <class name="suggested-action"/>
-              <class name="pill"/>
-            </style>
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <property name="hexpand">True</property>
+            <child>
+              <object class="GtkLabel">
+                <property name="label" translatable="yes">All set.</property>
+                <property name="xalign">0</property>
+                <style>
+                  <class name="ersa-title"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkLabel" id="description">
+                <property name="xalign">0</property>
+                <property name="wrap">True</property>
+                <style>
+                  <class name="ersa-subtitle"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">8</property>
+                <property name="homogeneous">True</property>
+                <property name="margin-top">40</property>
+                                <child>
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">8</property>
+                    <property name="hexpand">True</property>
+                    <style>
+                      <class name="ersa-tip"/>
+                      <class name="amber"/>
+                    </style>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">Alt + Space</property>
+                        <property name="xalign">0</property>
+                        <property name="wrap">True</property>
+                        <style>
+                          <class name="ersa-big"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">Search for apps, files and answers from anywhere.</property>
+                        <property name="xalign">0</property>
+                        <property name="wrap">True</property>
+                        <property name="max-width-chars">24</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">8</property>
+                    <property name="hexpand">True</property>
+                    <style>
+                      <class name="ersa-tip"/>
+                      <class name="stone"/>
+                    </style>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">Widgets</property>
+                        <property name="xalign">0</property>
+                        <property name="wrap">True</property>
+                        <style>
+                          <class name="ersa-big"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">Right click the desktop and choose New Widget.</property>
+                        <property name="xalign">0</property>
+                        <property name="wrap">True</property>
+                        <property name="max-width-chars">24</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">8</property>
+                    <property name="hexpand">True</property>
+                    <style>
+                      <class name="ersa-tip"/>
+                    </style>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">Ask Ersa</property>
+                        <property name="xalign">0</property>
+                        <property name="wrap">True</property>
+                        <style>
+                          <class name="ersa-big"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label" translatable="yes">The button at the bottom left. Try “turn on night light”.</property>
+                        <property name="xalign">0</property>
+                        <property name="wrap">True</property>
+                        <property name="max-width-chars">24</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="start_button">
+                <property name="use_underline">True</property>
+                <property name="halign">end</property>
+                <property name="valign">end</property>
+                <property name="vexpand">True</property>
+                <property name="sensitive">False</property>
+                <style>
+                  <class name="suggested-action"/>
+                  <class name="ersa-start"/>
+                </style>
+              </object>
+            </child>
           </object>
         </child>
-
       </object>
     </child>
   </template>
