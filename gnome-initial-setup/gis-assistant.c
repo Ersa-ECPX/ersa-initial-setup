@@ -56,6 +56,8 @@ struct _GisAssistant
   GtkWidget *scheme;
   GtkCssProvider *css;
   gboolean light;
+  gboolean narrow;
+  gboolean low;
   GtkWidget *stack;
 
   GList *pages;
@@ -331,6 +333,46 @@ align_page (GtkWidget *widget)
     align_page (child);
 }
 
+/* Refit for the screen: stacked columns on a narrow one, a tighter sign-in
+ * card on a narrow or a low one. */
+static void
+fit (GtkWidget *widget, gboolean narrow, gboolean low)
+{
+  GtkWidget *child;
+  int code = narrow || low ? 144 : 200;
+
+  if (gtk_widget_has_css_class (widget, "ersa-flip"))
+    gtk_orientable_set_orientation (GTK_ORIENTABLE (widget),
+                                    narrow ? GTK_ORIENTATION_VERTICAL : GTK_ORIENTATION_HORIZONTAL);
+  else if (gtk_widget_has_css_class (widget, "ersa-card"))
+    gtk_widget_set_size_request (widget, narrow ? -1 : 448, narrow || low ? -1 : 448);
+  else if (gtk_widget_has_css_class (widget, "ersa-qr-picture"))
+    gtk_widget_set_size_request (widget, code, code);
+  /* A phone cannot scan its own screen: the address and code are what is used. */
+  else if (gtk_widget_has_css_class (widget, "ersa-qr") || gtk_widget_has_css_class (widget, "ersa-scan"))
+    gtk_widget_set_visible (widget, !narrow);
+
+  for (child = gtk_widget_get_first_child (widget); child != NULL;
+       child = gtk_widget_get_next_sibling (child))
+    fit (child, narrow, low);
+}
+
+void
+gis_assistant_set_fit (GisAssistant *assistant, gboolean narrow, gboolean low)
+{
+  assistant->narrow = narrow;
+  assistant->low = low;
+  if (narrow)
+    gtk_widget_add_css_class (GTK_WIDGET (assistant), "narrow");
+  else
+    gtk_widget_remove_css_class (GTK_WIDGET (assistant), "narrow");
+  if (low)
+    gtk_widget_add_css_class (GTK_WIDGET (assistant), "low");
+  else
+    gtk_widget_remove_css_class (GTK_WIDGET (assistant), "low");
+  fit (GTK_WIDGET (assistant), narrow, low);
+}
+
 static void
 label_scheme (GisAssistant *assistant)
 {
@@ -393,6 +435,7 @@ gis_assistant_add_page (GisAssistant *assistant,
 
   align_page (GTK_WIDGET (page));
   gtk_stack_add_child (GTK_STACK (assistant->stack), GTK_WIDGET (page));
+  fit (GTK_WIDGET (page), assistant->narrow, assistant->low);
 
   if (assistant->current_page)
     update_steps (assistant);

@@ -28,7 +28,10 @@
               </object>
             </child>
             <child>
-              <object class="GtkBox">
+              <object class="GtkBox" id="tips">
+                <style>
+                  <class name="ersa-flip"/>
+                </style>
                 <property name="spacing">8</property>
                 <property name="homogeneous">True</property>
                 <property name="margin-top">40</property>

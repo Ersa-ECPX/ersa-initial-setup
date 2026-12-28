@@ -61,7 +61,9 @@ show_qr (GisErsaIdPage *page, const char *address)
 
   if (code == NULL)
     return;
-  scale = MAX (1, 200 / code->width);
+  /* A small screen asks for a smaller code. */
+  gtk_widget_get_size_request (GTK_WIDGET (page->qr), &side, NULL);
+  scale = MAX (1, side / code->width);
   side = code->width * scale;
   pixels = g_malloc0 ((gsize) side * side * 4);
   for (int y = 0; y < side; y++)

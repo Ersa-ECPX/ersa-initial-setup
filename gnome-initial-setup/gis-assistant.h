@@ -40,6 +40,9 @@ GisPage * gis_assistant_get_current_page  (GisAssistant *assistant);
 GList   * gis_assistant_get_all_pages     (GisAssistant *assistant);
 const gchar *gis_assistant_get_title      (GisAssistant *assistant);
 
+void      gis_assistant_set_fit           (GisAssistant *assistant,
+                                           gboolean      narrow,
+                                           gboolean      low);
 void      gis_assistant_locale_changed    (GisAssistant *assistant);
 
 void      gis_assistant_save_data         (GisAssistant       *assistant,

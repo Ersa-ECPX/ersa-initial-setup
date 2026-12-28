@@ -40,6 +40,7 @@
 struct _GisSummaryPagePrivate {
   GtkWidget *start_button;
   GtkLabel *description;
+  GtkWidget *tips;
 
   ActUser *user_account;
   const gchar *user_password;
@@ -253,7 +254,11 @@ update_distro_name (GisSummaryPage *page)
   /* Translators: the parameter here is the name of a distribution,
    * like "Fedora" or "Ubuntu". It falls back to "GNOME" if we can't
    * detect any distribution. */
-  text = g_strdup_printf (_("%s is ready. Three things to try."), name);
+  /* The three things are Ersa Search's: without it there is nothing to point at. */
+  g_autofree char *search = g_find_program_in_path ("ersa-search");
+
+  gtk_widget_set_visible (priv->tips, search != NULL);
+  text = g_strdup_printf (search != NULL ? _("%s is ready. Three things to try.") : _("%s is ready."), name);
   gtk_label_set_label (priv->description, text);
   g_free (text);
 }
@@ -291,6 +296,7 @@ gis_summary_page_class_init (GisSummaryPageClass *klass)
 
   gtk_widget_class_bind_template_child_private (GTK_WIDGET_CLASS (klass), GisSummaryPage, start_button);
   gtk_widget_class_bind_template_child_private (GTK_WIDGET_CLASS (klass), GisSummaryPage, description);
+  gtk_widget_class_bind_template_child_private (GTK_WIDGET_CLASS (klass), GisSummaryPage, tips);
 
   page_class->page_id = PAGE_ID;
   page_class->locale_changed = gis_summary_page_locale_changed;

@@ -46,3 +46,10 @@ button.ersa-scheme { min-width: 40px; min-height: 40px; padding: 0; }
 entry:focus-within, row.entry:focus-within, list.boxed-list > row:focus:focus-visible { outline: 2px solid alpha(#e9a34b, 0.6); outline-offset: -2px; }
 /* A page inside a page (the account form) has its gutter already. */
 preferencespage preferencespage > scrolledwindow > viewport > clamp > box { margin: 0; }
+/* Phones and other narrow or low screens. */
+.narrow .ersa-title, .narrow .title-1, .low .ersa-title, .low .title-1 { font-size: 34px; }
+.narrow .ersa-step { min-width: 12px; }
+.narrow .ersa-card, .low .ersa-card { padding: 16px; }
+.narrow .ersa-qr, .low .ersa-qr { padding: 8px; }
+.narrow .ersa-digit, .low .ersa-digit { min-width: 24px; min-height: 40px; font-size: 20px; }
+.narrow .ersa-tip, .narrow button.ersa-tile, .low .ersa-tip, .low button.ersa-tile { min-height: 0; padding: 16px; }

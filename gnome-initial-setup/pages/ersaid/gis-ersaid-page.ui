@@ -3,6 +3,9 @@
   <template class="GisErsaIdPage" parent="GisPage">
     <child>
       <object class="GtkBox">
+        <style>
+          <class name="ersa-flip"/>
+        </style>
         <property name="margin-start">16</property>
         <property name="margin-end">16</property>
         <property name="valign">start</property>
@@ -133,6 +136,9 @@
                     </style>
                     <child>
                       <object class="GtkPicture" id="qr">
+                        <style>
+                          <class name="ersa-qr-picture"/>
+                        </style>
                         <property name="width-request">200</property>
                         <property name="height-request">200</property>
                         <property name="can-shrink">False</property>
@@ -145,6 +151,7 @@
                   <object class="GtkLabel">
                     <property name="label" translatable="yes">Scan, or open</property>
                     <style>
+                      <class name="ersa-scan"/>
                       <class name="dim-label"/>
                     </style>
                   </object>

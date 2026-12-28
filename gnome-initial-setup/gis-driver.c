@@ -155,6 +155,35 @@ assistant_page_changed (GtkScrolledWindow *sw)
 }
 
 static void
+fit_narrow (AdwBreakpoint *breakpoint, GisDriver *driver)
+{
+  gis_assistant_set_fit (driver->assistant, TRUE, FALSE);
+}
+
+static void
+fit_low (AdwBreakpoint *breakpoint, GisDriver *driver)
+{
+  gis_assistant_set_fit (driver->assistant, FALSE, TRUE);
+}
+
+static void
+fit_roomy (AdwBreakpoint *breakpoint, GisDriver *driver)
+{
+  gis_assistant_set_fit (driver->assistant, FALSE, FALSE);
+}
+
+/* Only one breakpoint is in force, the last added of those that match. */
+static void
+add_breakpoint (AdwBreakpointBin *bin, const char *condition, GCallback apply, GisDriver *driver)
+{
+  AdwBreakpoint *breakpoint = adw_breakpoint_new (adw_breakpoint_condition_parse (condition));
+
+  g_signal_connect (breakpoint, "apply", apply, driver);
+  g_signal_connect (breakpoint, "unapply", G_CALLBACK (fit_roomy), driver);
+  adw_breakpoint_bin_add_breakpoint (bin, breakpoint);
+}
+
+static void
 prepare_main_window (GisDriver *driver)
 {
   GtkWidget *child, *sw;
@@ -176,7 +205,14 @@ prepare_main_window (GisDriver *driver)
     gtk_widget_set_margin_start (column, 16);
     gtk_widget_set_margin_end (column, 16);
     adw_clamp_set_child (ADW_CLAMP (column), child);
-    gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (sw), column);
+
+    GtkWidget *bin = adw_breakpoint_bin_new ();
+
+    gtk_widget_set_size_request (bin, 320, 320);
+    adw_breakpoint_bin_set_child (ADW_BREAKPOINT_BIN (bin), column);
+    add_breakpoint (ADW_BREAKPOINT_BIN (bin), "max-height: 700px", G_CALLBACK (fit_low), driver);
+    add_breakpoint (ADW_BREAKPOINT_BIN (bin), "max-width: 700px", G_CALLBACK (fit_narrow), driver);
+    gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (sw), bin);
   }
   g_object_unref (child);
 
