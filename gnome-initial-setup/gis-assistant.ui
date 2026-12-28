@@ -5,6 +5,8 @@
     <child>
       <object class="GtkBox">
         <property name="height-request">40</property>
+        <property name="margin-start">16</property>
+        <property name="margin-end">16</property>
         <child>
           <object class="GtkBox" id="steps">
             <property name="spacing">4</property>
@@ -25,19 +27,28 @@
       </object>
     </child>
     <child>
-      <object class="GtkStack" id="stack">
-        <property name="transition-type">crossfade</property>
-        <property name="margin-top">48</property>
+      <object class="GtkScrolledWindow">
+        <property name="hscrollbar-policy">never</property>
+        <property name="margin-top">32</property>
         <property name="vexpand">True</property>
-        <property name="hexpand">True</property>
-        <property name="hhomogeneous">False</property>
-        <property name="vhomogeneous">False</property>
-        <signal name="notify::visible-child" handler="visible_child_changed" object="GisAssistant" swapped="yes"/>
+        <child>
+          <object class="GtkStack" id="stack">
+            <property name="transition-type">crossfade</property>
+            <property name="vexpand">True</property>
+            <property name="hexpand">True</property>
+            <property name="hhomogeneous">False</property>
+            <property name="vhomogeneous">False</property>
+            <signal name="notify::visible-child" handler="visible_child_changed" object="GisAssistant" swapped="yes"/>
+          </object>
+        </child>
       </object>
     </child>
     <child>
       <object class="GtkBox">
         <property name="spacing">12</property>
+        <property name="margin-top">24</property>
+        <property name="margin-start">16</property>
+        <property name="margin-end">16</property>
         <style>
           <class name="ersa-nav"/>
         </style>

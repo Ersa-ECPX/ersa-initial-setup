@@ -3,6 +3,8 @@
   <template class="GisTimezonePage" parent="GisPage">
     <child>
       <object class="GtkBox" id="box">
+        <property name="margin-start">16</property>
+        <property name="margin-end">16</property>
         <property name="accessible-role">group</property>
         <accessibility>
           <relation name="labelled-by">header</relation>

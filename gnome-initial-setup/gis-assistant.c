@@ -71,6 +71,17 @@ G_DEFINE_TYPE (GisAssistant, gis_assistant, GTK_TYPE_BOX)
 static void
 visible_child_changed (GisAssistant *assistant)
 {
+  GtkWidget *scroller = gtk_widget_get_ancestor (assistant->stack, GTK_TYPE_SCROLLED_WINDOW);
+
+  /* A new page starts at its top. */
+  if (scroller != NULL)
+    gtk_adjustment_set_value (gtk_scrolled_window_get_vadjustment (GTK_SCROLLED_WINDOW (scroller)), 0);
+  /* The last page has its own button, where the others have theirs. */
+  GtkWidget *page = gtk_stack_get_visible_child (GTK_STACK (assistant->stack));
+
+  if (page != NULL)
+    gtk_widget_set_visible (gtk_widget_get_parent (assistant->forward),
+                            g_strcmp0 (GIS_PAGE_GET_CLASS (page)->page_id, "summary") != 0);
   g_signal_emit (assistant, signals[PAGE_CHANGED], 0);
 }
 
