@@ -295,9 +295,10 @@ main (int    argc,
   FILE (".config/dconf/user");
   FILE (".config/monitors.xml");
 
-  /* Chosen on the Intelligence page. */
+  /* Choices from the Intelligence and Accessibility pages. */
   FILE (".config/ersa-search/intelligence.disabled");
   FILE (".config/ersa-search/download-model");
+  FILE (".config/ersa-search/setup-accessibility");
 
   /* The Ersa ID sign-in: one file, named after the provider. */
   {

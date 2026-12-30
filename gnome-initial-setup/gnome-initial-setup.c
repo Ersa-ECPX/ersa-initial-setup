@@ -41,6 +41,7 @@
 #include "pages/password/gis-password-page.h"
 #include "pages/ersaid/gis-ersaid-page.h"
 #include "pages/intelligence/gis-intelligence-page.h"
+#include "pages/accessibility/gis-accessibility-page.h"
 #include "pages/summary/gis-summary-page.h"
 
 #define VENDOR_PAGES_GROUP "pages"
@@ -66,6 +67,7 @@ static PageData page_table[] = {
   PAGE (welcome, FALSE),
   PAGE (language, FALSE),
   PAGE (keyboard, FALSE),
+  PAGE (accessibility, FALSE),
   PAGE (network,  FALSE),
   PAGE (privacy,  FALSE),
   PAGE (timezone, TRUE),

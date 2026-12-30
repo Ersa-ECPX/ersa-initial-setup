@@ -12,11 +12,11 @@
 #include "intelligence-resources.h"
 #include "gis-intelligence-page.h"
 
-#include <errno.h>
 #include <glib/gi18n.h>
 #include <glib/gstdio.h>
 
 #include "gis-page-header.h"
+#include "gis-util.h"
 
 struct _GisIntelligencePage
 {
@@ -27,23 +27,6 @@ struct _GisIntelligencePage
 };
 
 G_DEFINE_TYPE (GisIntelligencePage, gis_intelligence_page, GIS_TYPE_PAGE);
-
-static void
-keep (const char *directory, const char *name, gboolean wanted, const char *contents)
-{
-  g_autofree char *path = g_build_filename (directory, name, NULL);
-  g_autoptr(GError) error = NULL;
-
-  if (!wanted)
-    {
-      if (g_unlink (path) != 0 && errno != ENOENT)
-        g_warning ("Could not remove %s: %s", path, g_strerror (errno));
-    }
-  else if (!g_file_set_contents (path, contents, -1, &error))
-    {
-      g_warning ("Could not write %s: %s", path, error->message);
-    }
-}
 
 static gboolean
 gis_intelligence_page_apply (GisPage *gis_page, GCancellable *cancellable)
@@ -57,8 +40,8 @@ gis_intelligence_page_apply (GisPage *gis_page, GCancellable *cancellable)
       g_warning ("Could not create %s: %s", directory, g_strerror (errno));
       return FALSE;
     }
-  keep (directory, "intelligence.disabled", off, "disabled\n");
-  keep (directory, "download-model", !off, "chosen at setup\n");
+  gis_keep_setup_choice (directory, "intelligence.disabled", off, "disabled\n");
+  gis_keep_setup_choice (directory, "download-model", !off, "chosen at setup\n");
 
   return FALSE;
 }

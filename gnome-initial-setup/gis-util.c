@@ -17,6 +17,8 @@
 
 #include "config.h"
 
+#include <errno.h>
+#include <glib/gstdio.h>
 #include <gtk/gtk.h>
 
 #include "gis-util.h"
@@ -30,4 +32,21 @@ gis_add_style_from_resource (const char *resource_path)
   gtk_style_context_add_provider_for_display (gdk_display_get_default (),
                                               GTK_STYLE_PROVIDER (provider),
                                               GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+}
+
+void
+gis_keep_setup_choice (const char *directory, const char *name, gboolean wanted, const char *contents)
+{
+  g_autofree char *path = g_build_filename (directory, name, NULL);
+  g_autoptr(GError) error = NULL;
+
+  if (!wanted)
+    {
+      if (g_unlink (path) != 0 && errno != ENOENT)
+        g_warning ("Could not remove %s: %s", path, g_strerror (errno));
+    }
+  else if (!g_file_set_contents (path, contents, -1, &error))
+    {
+      g_warning ("Could not write %s: %s", path, error->message);
+    }
 }

@@ -2,6 +2,7 @@ pages = [
    'account',
    'ersaid',
    'intelligence',
+   'accessibility',
    'language',
    'keyboard',
    'network',

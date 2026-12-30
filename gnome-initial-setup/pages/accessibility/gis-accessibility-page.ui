@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="GisAccessibilityPage" parent="GisPage">
+    <child>
+      <object class="AdwPreferencesPage">
+        <child>
+          <object class="AdwPreferencesGroup">
+            <child>
+              <object class="GisPageHeader">
+                <property name="title" translatable="yes">Accessibility</property>
+                <property name="subtitle" translatable="yes">Choose how you see, hear and use your device.</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
+          <object class="AdwPreferencesGroup">
+            <child>
+              <object class="AdwActionRow">
+                <property name="title" translatable="yes">Screen reader</property>
+                <property name="subtitle" translatable="yes">Hear menus, buttons and text as you navigate.</property>
+                <property name="activatable-widget">reader</property>
+                <child>
+                  <object class="GtkSwitch" id="reader">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="voice_row">
+                <property name="title" translatable="yes">Ersa voice</property>
+                <property name="subtitle" translatable="yes">Download an English voice at first sign-in. Select Ersa in your screen reader’s voice settings.</property>
+                <property name="activatable-widget">voice</property>
+                <child>
+                  <object class="GtkSwitch" id="voice">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow">
+                <property name="title" translatable="yes">On-screen keyboard</property>
+                <property name="activatable-widget">keyboard</property>
+                <child>
+                  <object class="GtkSwitch" id="keyboard">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow">
+                <property name="title" translatable="yes">High contrast</property>
+                <property name="activatable-widget">contrast</property>
+                <child>
+                  <object class="GtkSwitch" id="contrast">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow">
+                <property name="title" translatable="yes">Reduce motion</property>
+                <property name="activatable-widget">motion</property>
+                <child>
+                  <object class="GtkSwitch" id="motion">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </template>
+</interface>

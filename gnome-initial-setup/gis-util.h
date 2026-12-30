@@ -16,4 +16,8 @@
  */
 #pragma once
 
+#include <glib.h>
+
 void gis_add_style_from_resource (const char *path);
+
+void gis_keep_setup_choice (const char *directory, const char *name, gboolean wanted, const char *contents);
